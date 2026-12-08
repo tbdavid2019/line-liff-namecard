@@ -45,7 +45,9 @@
       "jstransformer-scss": "^2.0.0",
       "sass": "^1.96.0",
       "minimatch": "11.0.10",
-      "html-minifier": "npm:html-minifier-terser@7.2.0"
+      "html-minifier": "npm:html-minifier-terser@7.2.0",
+      "cross-spawn": "7.1.1",
+      "terser": "5.51.3"
     }
   }
 }
