@@ -5,11 +5,10 @@ const { errToPlainObj, genSitemap, getBaseurl, getenv, ncp } = require('./utils'
 const { inspect } = require('util')
 const fg = require('fast-glob')
 const fsPromises = require('fs').promises
-const htmlMinifier = require('html-minifier').minify
+const htmlMinifier = require('@minify-html/node').minify
 const log = require('debug')('app:index')
 const path = require('path')
 const pug = require('pug')
-const UglifyJS = require('uglify-js')
 const buildApi = require('./scripts/build-api')
 
 exports.build = async () => {
@@ -30,24 +29,11 @@ exports.build = async () => {
   }
 
   const htmlMinifierOptions = {
-    caseSensitive: true,
-    collapseBooleanAttributes: true,
-    collapseInlineTagWhitespace: true,
-    collapseWhitespace: true,
-    conservativeCollapse: true,
-    decodeEntities: true,
-    minifyCSS: true,
-    minifyJS: code => UglifyJS.minify(code).code,
-    removeCDATASectionsFromCDATA: true,
-    removeComments: true,
-    removeCommentsFromCDATA: true,
-    removeEmptyAttributes: true,
-    removeRedundantAttributes: true,
-    removeScriptTypeAttributes: true,
-    removeStyleLinkTypeAttributes: true,
-    sortAttributes: true,
-    sortClassName: true,
-    useShortDoctype: true,
+    keep_closing_tags: true,
+    keep_html_and_head_opening_tags: true,
+    minify_css: true,
+    minify_js: true,
+    preserve_brace_template_syntax: true,
   }
 
   // copy public files
@@ -63,7 +49,7 @@ exports.build = async () => {
   for (const file of pugFiles) {
     try {
       let html = pug.renderFile(path.resolve(__dirname, 'src', file), PUG_OPTIONS)
-      if (PUG_OPTIONS.NODE_ENV === 'production') html = await htmlMinifier(html, htmlMinifierOptions)
+      if (PUG_OPTIONS.NODE_ENV === 'production') html = htmlMinifier(Buffer.from(html), htmlMinifierOptions).toString()
       const distFile = path.resolve(__dirname, 'dist', file.replace(/\.pug$/, '.html'))
       await fsPromises.mkdir(path.dirname(distFile), { recursive: true })
       await fsPromises.writeFile(distFile, html)
